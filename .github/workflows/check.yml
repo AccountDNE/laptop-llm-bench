@@ -20,14 +20,22 @@ jobs:
         run: node scripts/check.mjs
       - name: Run tests
         run: node scripts/test.mjs
+      # After a merge (never for pull requests): package the site for the job below.
+      - name: Build the site
+        if: github.event_name == 'push'
+        run: node scripts/build.mjs
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
 
+  # Separate job on purpose: deploying right after the upload in the same job can fail
+  # because GitHub does not see the package yet (actions/deploy-pages issue 451).
   publish:
-    # Only after a merge, never for pull requests.
     if: github.event_name == 'push'
     needs: check
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
@@ -36,14 +44,5 @@ jobs:
     concurrency:
       group: pages
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - run: node scripts/build.mjs
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
       - id: deploy
         uses: actions/deploy-pages@v5
