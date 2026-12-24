@@ -1,12 +1,3 @@
-## Machine
-<!-- e.g. "Lenovo IdeaPad 5, Ryzen 7 7730U, Vega 8, 16 GB DDR4-3200 dual channel" -->
+Thank you! If you used the button on the site, there is nothing to fill in here. Just press **Create pull request**.
 
-
-## Full llama-bench output
-<!-- Paste EVERYTHING llama-bench printed between the two ``` lines. -->
-```
-
-```
-
-- [ ] I ran this myself on my own hardware.
-- [ ] I agree to release this result under CC0 (public domain).
+By sending a result you confirm that you ran it yourself on your own hardware, and that you release it under CC0 (public domain).

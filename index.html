@@ -66,7 +66,7 @@
         <li>In the unzipped folder, run:
           <pre><code>llama-bench -m PATH\TO\llama-2-7b.Q4_0.gguf -ngl 100 -fa 0,1</code></pre>
           (Windows PowerShell: start with <code>.\llama-bench.exe</code>. No GPU? use <code>-ngl 0</code>.)</li>
-        <li>Paste <b>everything</b> it printed below, fill in your machine, and press <b>Make my rows</b>.</li>
+        <li>Paste <b>everything</b> it printed below, fill in your machine, and press <b>Prepare my result</b>. Then one button sends it to GitHub, already filled in.</li>
       </ol>
 
       <form id="maker" class="maker" autocomplete="off">
@@ -92,28 +92,39 @@
         <label>Operating system <input id="m-os" placeholder="e.g. Windows 11 24H2" required></label>
         <label>Driver (filled from output) <input id="m-driver" placeholder="e.g. AMD Adrenalin 25.11.1"></label>
         <label class="full">Notes (optional) <input id="m-notes" maxlength="200" placeholder="e.g. plugged in, performance mode"></label>
-        <div class="full actions"><button type="submit">Make my rows</button></div>
+        <div class="full actions"><button type="submit">Prepare my result</button></div>
       </form>
       <p class="hint muted">Where's my RAM speed? Windows: Task Manager → Performance → Memory → "Speed". RAM type is on your laptop's spec page.</p>
 
       <div id="m-result" hidden>
         <p id="m-problems" class="problems"></p>
-        <label class="full">Your rows — add these lines at the end of <code>data/results.csv</code>
-          <textarea id="m-rows" rows="3" readonly spellcheck="false"></textarea>
-        </label>
-        <div class="actions">
-          <button type="button" id="m-copy">Copy rows</button>
-          <a id="m-edit" class="button" target="_blank" rel="noopener" hidden>Open the data file on GitHub ↗</a>
+        <div id="m-ready">
+          <p><b>Your result is ready.</b> Sign in to GitHub first (a free account is enough), then:</p>
+          <div class="actions">
+            <a id="m-send" class="button" target="_blank" rel="noopener">Send my result on GitHub ↗</a>
+          </div>
+          <ol class="steps">
+            <li>If GitHub asks, press <b>Fork this repository</b>. That makes your own copy to work in.</li>
+            <li>The big text box should already hold your result. <b>If it is empty, click in it and press Ctrl+V</b>
+              (Mac: ⌘V). The button copied the text for you.</li>
+            <li>If the file name box is empty, type <code id="m-name"></code></li>
+            <li>Press <b>Commit changes…</b>, then <b>Propose changes</b>.</li>
+            <li>Press <b>Create pull request</b>, then <b>Create pull request</b> once more.</li>
+          </ol>
+          <p><b>You're done when the page shows a green "Open" label.</b> Before that, your result hasn't been sent to us yet.</p>
+          <details>
+            <summary>Show the text that gets sent</summary>
+            <textarea id="m-text" rows="12" readonly spellcheck="false" aria-label="Your result file"></textarea>
+            <div class="actions"><button type="button" id="m-copy">Copy the text</button></div>
+          </details>
+          <p class="muted">Stuck? See the <a id="contrib-link" href="CONTRIBUTING.md">full guide</a>.</p>
         </div>
-        <p class="muted">On GitHub: click the pencil (Edit) → paste at the end → <b>Commit changes…</b> →
-          <b>Propose changes</b> → <b>Create pull request</b>, and paste the full llama-bench output in the description.
-          Full guide: <a id="contrib-link" href="CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
       </div>
     </section>
   </main>
 
   <footer class="wrap muted">
-    Data: CC0 (public domain). Code: MIT. Test model and command match the
+    Data: CC0 (public domain), <a href="data/results.csv">download as CSV</a>. Code: MIT. Test model and command match the
     <a href="https://github.com/ggml-org/llama.cpp/discussions/10879">llama.cpp Vulkan scoreboard</a>, so results are comparable.
   </footer>
 </body>

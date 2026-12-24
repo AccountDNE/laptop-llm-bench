@@ -61,3 +61,6 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); 
 #m-result { margin-top: 16px; }
 .problems { color: var(--bad); white-space: pre-line; }
 footer { margin: 48px auto 32px; font-size: 0.85rem; }
+#m-ready details { margin: 12px 0; }
+#m-ready summary { cursor: pointer; }
+#m-name { overflow-wrap: anywhere; }

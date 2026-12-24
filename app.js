@@ -1,5 +1,6 @@
-import { COLUMNS, STANDARD_MODEL, BACKENDS, RAM_TYPES, parseCSV, recordToRow, checkRow, toCSVLine } from './lib/rows.js';
+import { COLUMNS, STANDARD_MODEL, BACKENDS, RAM_TYPES, parseCSV, recordToRow, checkRow } from './lib/rows.js';
 import { parseBench } from './lib/bench.js';
+import { makeSubmission, readSubmission, submissionFileName, submissionText, newFileUrl } from './lib/submission.js';
 
 // Set this once the repository exists on GitHub, e.g. 'some-user/laptop-llm-bench'.
 const REPO = 'AccountDNE/laptop-llm-bench';
@@ -124,33 +125,32 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function makeRows(ev) {
+function makeFile(ev) {
   ev.preventDefault();
-  const bench = parseBench($('m-output').value);
-  const problems = [];
-  if (!bench.results.length) problems.push('Could not find pp512 and tg128 results in the pasted output. Paste everything llama-bench printed.');
-  if (!bench.build) problems.push('Could not find the "build: …" line at the end of the output.');
-  const kind = $('m-kind').value;
-  const base = {
+  const sub = makeSubmission({
     date: today(), submitter: $('m-submitter').value.trim().replace(/^@/, ''),
-    device: $('m-device').value.trim(), cpu: $('m-cpu').value.trim(), gpu: $('m-gpu').value.trim(),
-    gpu_kind: kind, ram_gb: $('m-ram').value.trim(), ram_type: $('m-ramtype').value,
-    ram_mts: $('m-mts').value.trim(), ram_channels: $('m-channels').value,
-    os: $('m-os').value.trim(), driver: $('m-driver').value.trim(), llama_build: bench.build,
-    notes: $('m-notes').value.trim(),
-  };
-  const out = [];
-  for (const r of bench.results) {
-    const row = { ...base, ...r };
-    for (const p of checkRow(row)) if (!problems.includes(p)) problems.push(p);
-    out.push(toCSVLine(COLUMNS.map(c => row[c])));
-  }
+    device: $('m-device').value, cpu: $('m-cpu').value, gpu: $('m-gpu').value, gpu_kind: $('m-kind').value,
+    ram_gb: $('m-ram').value, ram_type: $('m-ramtype').value, ram_mts: $('m-mts').value,
+    ram_channels: $('m-channels').value, os: $('m-os').value, driver: $('m-driver').value, notes: $('m-notes').value,
+  }, $('m-output').value);
+  const { problems } = readSubmission(sub);
+  const ok = !problems.length;
   $('m-result').hidden = false;
-  $('m-problems').textContent = problems.length ? 'Please fix these first:\n• ' + problems.join('\n• ') : '';
-  $('m-rows').value = problems.length ? '' : out.join('\n');
-  $('m-copy').disabled = !!problems.length;
-  $('m-edit').hidden = !repoReady || !!problems.length;
+  $('m-problems').textContent = ok ? '' : 'Please fix these first:\n• ' + problems.join('\n• ');
+  $('m-ready').hidden = !ok;
+  if (ok) {
+    const name = submissionFileName(sub), text = submissionText(sub);
+    $('m-name').textContent = 'data/results/' + name;
+    $('m-text').value = text;
+    $('m-send').href = newFileUrl(REPO, name, text);
+    $('m-send').hidden = !repoReady;
+  }
   $('m-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Returns whether it worked: browsers can refuse clipboard access.
+async function copyText() {
+  try { await navigator.clipboard.writeText($('m-text').value); return true; } catch { return false; }
 }
 
 function autofill() {
@@ -171,15 +171,19 @@ function init() {
       render();
     });
   }
-  $('maker').addEventListener('submit', makeRows);
+  $('maker').addEventListener('submit', makeFile);
+  // Changing the form makes the prepared file out of date, so hide it until it is made again.
+  $('maker').addEventListener('input', () => { $('m-result').hidden = true; });
   $('m-output').addEventListener('input', autofill);
+  // Safety net: if GitHub's box opens empty, the text is ready to paste.
+  $('m-send').addEventListener('click', copyText);
   $('m-copy').addEventListener('click', async () => {
-    await navigator.clipboard.writeText($('m-rows').value);
-    $('m-copy').textContent = 'Copied ✓';
-    setTimeout(() => { $('m-copy').textContent = 'Copy rows'; }, 1500);
+    const copied = await copyText();
+    if (!copied) $('m-text').select();
+    $('m-copy').textContent = copied ? 'Copied ✓' : 'Press Ctrl+C to copy';
+    setTimeout(() => { $('m-copy').textContent = 'Copy the text'; }, 2500);
   });
   if (repoReady) {
-    $('m-edit').href = `https://github.com/${REPO}/edit/main/data/results.csv`;
     $('repo-link').href = `https://github.com/${REPO}`;
     $('repo-link').hidden = false;
     $('contrib-link').href = `https://github.com/${REPO}/blob/main/CONTRIBUTING.md`;

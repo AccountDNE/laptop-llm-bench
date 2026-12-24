@@ -1,9 +1,10 @@
-// Self-tests for lib/rows.js and lib/bench.js. Usage: node scripts/test.mjs
+// Self-tests for the code in lib/. Usage: node scripts/test.mjs
 // The llama-bench text below is a made-up example in the real output format, not a real result.
 
 import assert from 'node:assert/strict';
 import { COLUMNS, parseCSV, toCSVLine, recordToRow, checkRow, STANDARD_MODEL } from '../lib/rows.js';
 import { parseBench } from '../lib/bench.js';
+import { makeSubmission, readSubmission, readSubmissionFile, submissionFileName, submissionText, trimOutput, newFileUrl } from '../lib/submission.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -80,6 +81,49 @@ test('CSV round trip with commas and quotes', () => {
   assert.equal(recs.length, 2);
   assert.equal(recs[1].line, 2);
   assert.equal(recordToRow(recs[1].fields).notes, 'fan on "max", plugged in');
+});
+
+// GOOD also has columns that come from the output; makeSubmission ignores those.
+const NOISY = 'load_backend: loaded Vulkan backend from C:\\Users\\Some Name\\ggml-vulkan.dll\r\n' + SAMPLE.replace(/\n/g, '\r\n');
+const SUB = makeSubmission(GOOD, NOISY);
+
+test('trimming keeps the numbers and drops private paths', () => {
+  assert.deepEqual(parseBench(trimOutput(NOISY).join('\n')), parseBench(SAMPLE));
+  assert.doesNotMatch(submissionText(SUB), /Some Name/);
+});
+
+test('a result file survives the trip through the GitHub link', () => {
+  const name = submissionFileName(SUB), text = submissionText(SUB);
+  assert.equal(name, 'example-user-example-laptop-15-vulkan-b6290.json');
+  const url = new URL(newFileUrl('o/r', name, text));
+  assert.equal(url.searchParams.get('filename'), 'data/results/' + name);
+  assert.equal(url.searchParams.get('value'), text);
+  const { rows, problems } = readSubmissionFile(name, url.searchParams.get('value'), TODAY);
+  assert.deepEqual(problems, []);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], GOOD);
+});
+
+test('very long results fall back to a link without the text', () => {
+  const url = new URL(newFileUrl('o/r', 'a.json', 'x'.repeat(9000)));
+  assert.equal(url.searchParams.get('value'), null);
+  assert.equal(url.searchParams.get('filename'), 'data/results/a.json');
+});
+
+test('broken result files are caught', () => {
+  const name = submissionFileName(SUB);
+  const problems = (n, t) => readSubmissionFile(n, t, TODAY).problems.join('\n');
+  assert.match(problems(name, ''), /not valid JSON/);
+  assert.match(problems(name, '[]'), /one \{/);
+  assert.match(problems(name, 'null'), /one \{/);
+  assert.match(problems('someone-else.json', submissionText(SUB)), /must start with your GitHub username/);
+  assert.match(problems(name, submissionText({ ...SUB, tg128: '999' })), /"tg128" is not a known field/);
+  assert.match(problems(name, submissionText({ ...SUB, ram_gb: 16 })), /"ram_gb" must be text/);
+  assert.match(problems(name, submissionText({ ...SUB, llama_bench_output: 'text' })), /must be the list/);
+  assert.match(problems(name, submissionText({ ...SUB, ram_mts: '' })), /ram_mts/);
+  const noBuild = readSubmission(makeSubmission(GOOD, SAMPLE.replace(/build:.*/, '')), TODAY).problems;
+  assert.equal(noBuild.length, 1);
+  assert.match(noBuild[0], /build: …/);
 });
 
 console.log(process.exitCode ? 'Some tests failed.' : `All ${passed} tests passed.`);

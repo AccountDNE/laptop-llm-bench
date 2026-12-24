@@ -37,32 +37,35 @@ Plug in your laptop, close other heavy programs, then open a terminal in the unz
 No graphics acceleration at all? Use `-ngl 0` to test the CPU.
 It takes a few minutes. Copy **everything** it printed.
 
-## 3. Turn the output into a row
+## 3. Prepare your result
 
 Open the **[Add your result](https://accountdne.github.io/laptop-llm-bench/#add)** helper on the site,
-paste the output, fill in your laptop details (model name, RAM type and speed), and press **Make my rows**.
-It checks everything and gives you the lines to add.
+paste the output, fill in your laptop details (model name, RAM type and speed), and press **Prepare my result**.
+It tells you if anything is missing.
 
 Where to find your RAM details on Windows: Task Manager → Performance → Memory shows
 the speed (e.g. 3200 MT/s). The type (DDR4, LPDDR5…) is on your laptop's spec page.
 
-## 4. Propose the change on GitHub
+## 4. Send it on GitHub
 
 1. Sign in to GitHub (free account).
-2. Open [`data/results.csv`](data/results.csv) and click the **pencil icon** (Edit).
-   GitHub will offer to make your own copy ("fork") — accept.
-3. Paste your lines **at the end** of the file.
-4. Click **Commit changes…** → **Propose changes** → **Create pull request**.
-5. In the pull request box, paste the **full llama-bench output** where the template asks for it.
+2. On the site, press **Send my result on GitHub**. GitHub opens with your result already filled in.
+3. If GitHub asks, press **Fork this repository**. That makes your own copy to work in.
+4. If the big text box is empty, click in it and press **Ctrl+V** (Mac: ⌘V). The site copied the text for you.
+5. Press **Commit changes…**, then **Propose changes**.
+6. Press **Create pull request**, then **Create pull request** once more.
 
-An automatic check runs within a minute. If it shows a red ✗, click it to see which field is wrong,
-edit the file again in your fork, and it re-checks. A maintainer will merge it after a quick look.
+**You're done when the page shows a green "Open" label.** Before that, your result hasn't been sent to us yet.
+
+An automatic check then runs (for your first one, after the maintainer approves it). If it shows a red ✗,
+click it to see what to fix. A maintainer merges your result after a quick look, and it appears on the site
+a few minutes later.
 
 ## Rules
 
 - Only results you ran yourself, on hardware you have.
-- Keep the raw output in the pull request so anyone can verify the numbers.
-- Same machine with a newer llama.cpp or driver? Add a new row; don't edit old ones.
+- Don't edit the llama-bench output. The speeds are read straight from it.
+- Same machine with a newer llama.cpp or driver? Send a new result; don't edit old ones.
 - One pull request per machine is ideal.
 
 ## Other ways to help

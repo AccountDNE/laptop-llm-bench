@@ -29,7 +29,7 @@ records RAM type, speed and channels.
 1. Download llama.cpp and the test model.
 2. Run one command.
 3. Paste the output into the [helper on the site](https://accountdne.github.io/laptop-llm-bench/#add),
-   which turns it into a ready-made row, then propose the change on GitHub.
+   and press one button. GitHub opens with your result already filled in, ready to send.
 
 Full step-by-step guide, including for people who have never used GitHub: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
@@ -37,10 +37,12 @@ Full step-by-step guide, including for people who have never used GitHub: **[CON
 
 | Path | What it is |
 | --- | --- |
-| `data/results.csv` | All results. One row per machine + backend + flash-attention setting. |
+| `data/results/` | The results, one small file each: machine details plus the llama-bench output. |
+| [`data/results.csv`](https://accountdne.github.io/laptop-llm-bench/data/results.csv) | All results in one table, made automatically. Download it from the site. |
 | `index.html`, `app.js`, `style.css` | The table website (GitHub Pages). |
 | `lib/` | Shared code: CSV reading, row checks, llama-bench output parser. |
-| `scripts/check.mjs` | Checks every row. Runs automatically on each pull request. |
+| `scripts/check.mjs` | Checks every result. Runs automatically on each pull request. |
+| `scripts/build.mjs` | Builds the site and the CSV. Runs automatically after each merge. |
 | `scripts/serve.mjs` | Preview the site on your own computer: `node scripts/serve.mjs`. |
 
 ## License

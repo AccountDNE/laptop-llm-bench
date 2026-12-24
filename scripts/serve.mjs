@@ -1,16 +1,17 @@
-// Tiny local web server to preview the site: node scripts/serve.mjs [--port 8040] [--data other.csv]
-// --data serves a different CSV as data/results.csv (handy for testing).
+// Tiny local web server to preview the site: node scripts/serve.mjs [--port 8040] [--data folder]
+// data/results.csv is made on the fly from data/results/ (or from the --data folder, handy for testing).
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadResults, resultsCSV } from './results.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const port = Number(opt('--port') || 8040);
-const dataOverride = opt('--data') ? resolve(opt('--data')) : null;
+const dataDir = resolve(opt('--data') || join(root, 'data', 'results'));
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -22,11 +23,10 @@ const TYPES = {
 createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path.endsWith('/')) path += 'index.html';
-  let file = normalize(join(root, path));
+  const file = normalize(join(root, path));
   if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
-  if (dataOverride && path === '/data/results.csv') file = dataOverride;
   try {
-    const body = await readFile(file);
+    const body = path === '/data/results.csv' ? resultsCSV(loadResults(dataDir).rows) : await readFile(file);
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(body);
   } catch {
